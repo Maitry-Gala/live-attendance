@@ -1,12 +1,15 @@
 import "dotenv/config";
 import express from 'express';
 import http from "http";
+import { connectToMongoDB } from "./config/db";
+import authRouter from "./routes/auth.routes";
 const PORT = Number(process.env.PORT) || 3000;
 
 const app = express();
 const server = http.createServer(app);
 app.use(express.json());
 
+//health check
 app.get("/health",(req, res) => {
     res.json({
         "success" : true,
@@ -14,6 +17,10 @@ app.get("/health",(req, res) => {
     });
 });
 
-server.listen(PORT, () => {
+//routes
+app.use("/auth",authRouter);
+
+server.listen(PORT, async () => {
+    await connectToMongoDB();
     console.log(`Server running on port ${PORT}`);
 });
