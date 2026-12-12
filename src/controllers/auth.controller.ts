@@ -92,3 +92,21 @@ export const login = async(req: Request, res: Response) => {
         }
     })
 }
+
+export const me = async(req: Request, res: Response) => {
+    const userId = req.userId;
+
+    const user = await User.findById(userId).select("_id name email role");
+
+    if(!user) {
+        return res.status(404).json({
+            "success": false,
+            "error": "User not found"
+        });
+    }
+
+    return res.status(200).json({
+        "success": true,
+        data: user
+    })
+}
