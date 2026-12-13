@@ -1,5 +1,7 @@
 import {Request , Response } from "express";
 import { Attendance, Class } from "../config/db";
+import { startAttendanceSchema } from "../schemas/class.schema";
+import { AttendanceSession, setActiveSession, getActiveSession } from "../state/attendance.state";
 
 
 export const myAttendance = async(req:Request, res: Response) => {
@@ -50,6 +52,59 @@ export const myAttendance = async(req:Request, res: Response) => {
         "data" : {
             "classId" : classId,
             "status" : attendance?.status ?? null
+        }
+    });
+}
+
+export const startAttendance = async(req:Request, res: Response) => {
+    const parsedData = startAttendanceSchema.safeParse(req.body);
+
+    if (!parsedData.success) {
+        return res.status(400).json({
+            success: false,
+            error: "Invalid request schema"
+        });
+    }
+
+    const { classId } = parsedData.data;
+    const userId = req.userId;
+
+    const existingClass = await Class.findById(classId);
+
+    if(!existingClass){
+        return res.status(404).json({
+            success: false,
+            error: "Class not found"
+        });
+    }
+
+    if(existingClass.teacherId.toString() !== userId){
+        return res.status(403).json({
+            success: false,
+            error: "Forbidden, not class teacher"
+        });
+    }
+    
+    if (getActiveSession()) {
+        return res.status(409).json({
+            success: false,
+            error: "An attendance session is already active"
+        });
+    }
+
+    const session: AttendanceSession = {
+        classId,
+        startedAt: new Date().toISOString(),
+        attendance: {}
+    };
+
+    setActiveSession(session);
+
+    return res.status(200).json({
+        success: true,
+        data: {
+            classId: session.classId,
+            startedAt: session.startedAt
         }
     });
 }
