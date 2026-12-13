@@ -3,6 +3,9 @@ import express from 'express';
 import http from "http";
 import { connectToMongoDB } from "./config/db";
 import authRouter from "./routes/auth.routes";
+import classRouter from "./routes/class.routes";
+import studentRouter from "./routes/student.routes";
+
 const PORT = Number(process.env.PORT) || 3000;
 
 const app = express();
@@ -19,6 +22,8 @@ app.get("/health",(req, res) => {
 
 //routes
 app.use("/auth",authRouter);
+app.use("/class",classRouter);
+app.use("/students", studentRouter);
 
 server.listen(PORT, async () => {
     await connectToMongoDB();
