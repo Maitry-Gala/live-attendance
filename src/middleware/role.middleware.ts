@@ -14,3 +14,18 @@ export const teacherrole = (
 
     next();
 };
+
+export const studentrole = (
+    req: Request,
+    res: Response,
+    next: NextFunction
+) => {
+    if (req.role !== "student") {  
+        return res.status(403).json({
+            success: false,
+            error: "Forbidden, student access required"
+        });
+    }
+
+    next();
+}

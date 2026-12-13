@@ -42,6 +42,13 @@ export const addStudent = async (req: Request, res: Response) => {
     const {id: classId} = req.params;
     const parsedData = addStudentSchema.safeParse(req.body);
 
+    if (typeof classId !== "string") {
+        return res.status(400).json({
+            success: false,
+            error: "Invalid request schema"
+        });
+    }
+
     if(!parsedData.success){
         return res.status(400).json({
           "success": false,
@@ -84,7 +91,7 @@ export const addStudent = async (req: Request, res: Response) => {
         {
             $addToSet: { studentIds: studentId }
         },
-        { new: true}
+        { returnDocument: "after" }
     );
 
     if (!updatedClass) {
@@ -109,6 +116,20 @@ export const addStudent = async (req: Request, res: Response) => {
 export const getClass = async(req: Request,res: Response) => {
     const { id: classId } = req.params
     const userId = req.userId;
+
+    if (typeof classId !== "string") {
+        return res.status(400).json({
+            success: false,
+            error: "Invalid request schema"
+        });
+    }
+
+    if (!userId) {
+        return res.status(401).json({
+            success: false,
+            error: "Unauthorized, token missing or invalid"
+        });
+    }
 
     const existingClass = await Class.findById(classId);
 

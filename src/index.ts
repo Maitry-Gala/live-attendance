@@ -5,6 +5,7 @@ import { connectToMongoDB } from "./config/db";
 import authRouter from "./routes/auth.routes";
 import classRouter from "./routes/class.routes";
 import studentRouter from "./routes/student.routes";
+import attendanceRouter from "./routes/attendance.routes";
 
 const PORT = Number(process.env.PORT) || 3000;
 
@@ -24,6 +25,14 @@ app.get("/health",(req, res) => {
 app.use("/auth",authRouter);
 app.use("/class",classRouter);
 app.use("/students", studentRouter);
+app.use("/", attendanceRouter);
+
+app.use((req, res) => {
+    return res.status(404).json({
+        success: false,
+        error: "Route not found"
+    });
+});
 
 server.listen(PORT, async () => {
     await connectToMongoDB();
