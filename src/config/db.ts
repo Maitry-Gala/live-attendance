@@ -60,6 +60,11 @@ const AttendanceSchema = new Schema({
     }
 });
 
+AttendanceSchema.index(
+    { classId: 1, studentId: 1, },
+    { unique: true }
+);
+
 export async function connectToMongoDB() {
     if(!Dburl){
             throw new Error("Mongo_URI is missing");

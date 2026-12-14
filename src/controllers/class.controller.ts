@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { Class, User } from "../config/db";
 import { addStudentSchema, createClassSchema } from "../schemas/class.schema";
+import { getActiveSession } from "../state/attendance.state";
 
 export const createClass = async (req: Request, res: Response) => {
     const parsedData = createClassSchema.safeParse(req.body);
@@ -99,6 +100,14 @@ export const addStudent = async (req: Request, res: Response) => {
             success: false,
             error: "Class not found"
         });
+    }
+
+    const session = getActiveSession();
+
+    if(session && session.classId === classId) {
+        if(!session.studentIds.includes(studentId)) {
+            session.studentIds.push(studentId);
+        }
     }
 
     return res.status(200).json({

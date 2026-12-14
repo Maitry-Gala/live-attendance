@@ -85,6 +85,17 @@ export const startAttendance = async(req:Request, res: Response) => {
         });
     }
     
+    const existingAttendance = await Attendance.findOne({
+        classId
+    });
+
+    if (existingAttendance) {
+        return res.status(409).json({
+            success: false,
+            error: "Attendance already completed for this class"
+        });
+    }
+    
     if (getActiveSession()) {
         return res.status(409).json({
             success: false,
@@ -94,8 +105,11 @@ export const startAttendance = async(req:Request, res: Response) => {
 
     const session: AttendanceSession = {
         classId,
+        teacherId: existingClass.teacherId.toString(),
+        studentIds: existingClass.studentIds.map(id => id.toString()),
         startedAt: new Date().toISOString(),
-        attendance: {}
+        attendance: {},
+        isFinalizing: false
     };
 
     setActiveSession(session);
