@@ -78,7 +78,7 @@ export const initializeWebSocket = (server: Server) => {
                 socket.send(JSON.stringify({
                     event: "ERROR",
                     data: {
-                        message: "Invalid JSON format"
+                        message: "Invalid message format"
                     }
                 }));
                 return;
@@ -111,21 +111,11 @@ export const initializeWebSocket = (server: Server) => {
 
                 const session = getActiveSession();
 
-                if(!session){
-                    socket.send(JSON.stringify({
-                    event: "ERROR",
-                    data: {
-                        message: "No active attendance session"
-                    }
-                    }));
-                    return;
-                }
-
-                if(session.teacherId !== socket.user?.userId) {
+                if (!session || session.teacherId !== socket.user?.userId) {
                     socket.send(JSON.stringify({
                         event: "ERROR",
                         data: {
-                            message: "Forbidden, not class teacher"
+                            message: "No active attendance session"
                         }
                     }));
                     return;
@@ -195,21 +185,11 @@ export const initializeWebSocket = (server: Server) => {
 
                 const session = getActiveSession();
 
-                if(!session){
-                    socket.send(JSON.stringify({
-                        event: "ERROR",
-                        data:{
-                            message: "No active attendance session"
-                        }
-                    }));
-                    return;
-                }
-
-                if(session?.teacherId !== socket.user?.userId){
+                if (!session || session.teacherId !== socket.user?.userId) {
                     socket.send(JSON.stringify({
                         event: "ERROR",
                         data: {
-                            message: "Forbidden, not class teacher"
+                            message: "No active attendance session"
                         }
                     }));
                     return;
@@ -248,38 +228,19 @@ export const initializeWebSocket = (server: Server) => {
                 }
 
                 const session = getActiveSession();
+                const studentId = socket.user?.userId;
 
-                if(!session){
+                if (
+                    !session ||
+                    !studentId ||
+                    !session.studentIds.includes(studentId)
+                ) {
                     socket.send(JSON.stringify({
                         event: "ERROR",
                         data: {
                             message: "No active attendance session"
                         }
                     }));
-                    return;
-                }
-
-                const studentId = socket.user?.userId;
-
-                if(!studentId){
-                    socket.send(JSON.stringify({
-                        event: "ERROR",
-                        data: {
-                            message: "Unauthorized or invalid token"
-                        }
-                    }));
-                    return;
-                }
-
-                const isEnrolled = session.studentIds.includes(studentId);
-
-                if(!isEnrolled){
-                    socket.send(JSON.stringify({
-                        event : "ERROR",
-                        data: {
-                            message: "Must be a student of the class"
-                        }
-                    }))
                     return;
                 }
 
@@ -307,23 +268,13 @@ export const initializeWebSocket = (server: Server) => {
 
                 const session = getActiveSession();
 
-                if(!session){
-                    socket.send(JSON.stringify({
-                        "event": "ERROR",
-                        "data": {
-                            "message": "No active attendance session"
-                        }
-                    }));
-                    return;
-                }
-
-                if(session.teacherId !== socket.user?.userId){
+                if (!session || session.teacherId !== socket.user?.userId) {
                     socket.send(JSON.stringify({
                         event: "ERROR",
                         data: {
-                            message: "Forbidden, not class teacher"
+                            message: "No active attendance session"
                         }
-                    }))
+                    }));
                     return;
                 }
 
@@ -338,7 +289,7 @@ export const initializeWebSocket = (server: Server) => {
                 }
 
                 session.isFinalizing = true;
-
+                
                 try{
                     const existingClass = await Class.findById(session.classId);
 
@@ -403,7 +354,7 @@ export const initializeWebSocket = (server: Server) => {
                 socket.send(JSON.stringify({
                     event: "ERROR",
                     data: {
-                        message: "Invalid event"
+                        message: "Unknown event"
                     }
                 }));
                 return;

@@ -8,6 +8,7 @@ import jwt from "jsonwebtoken";
 export const signup = async(req: Request, res: Response) => {
     const parsed = signupSchema.safeParse(req.body);
     if(!parsed.success){
+        console.log(parsed.error.issues);
         return res.status(400).json({
             "success": false,
             "error": "Invalid request schema",
@@ -57,9 +58,9 @@ export const login = async(req: Request, res: Response) => {
     const user = await User.findOne({ email });
 
     if(!user){
-        return res.status(404).json({
+        return res.status(400).json({
             "success": false,
-            "error": "User not found"
+            "error": "Invalid email or password"
         })
     }
 

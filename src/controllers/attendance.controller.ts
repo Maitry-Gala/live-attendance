@@ -95,12 +95,14 @@ export const startAttendance = async(req:Request, res: Response) => {
             error: "Attendance already completed for this class"
         });
     }
-    
-    if (getActiveSession()) {
+
+    const activeSession = getActiveSession();
+
+    if(activeSession?.isFinalizing) {
         return res.status(409).json({
             success: false,
-            error: "An attendance session is already active"
-        });
+            error: "Attendance finalization in progress"
+        })
     }
 
     const session: AttendanceSession = {

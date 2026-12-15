@@ -16,11 +16,7 @@ export const signupSchema = z.object({
   password: z
     .string({ error: "Password is required" })
     .min(6, "Password must be at least 6 characters")
-    .max(64, "Password must be at most 64 characters")
-    .regex(
-      /^(?=.*[A-Z])(?=.*[a-z])(?=.*[@!$%*?&])[A-Za-z\d@!$%*?&]+$/,
-      "Password must contain uppercase, lowercase, and a special character (@!$%*?&)"
-    ),
+    .max(64, "Password must be at most 64 characters"),
 
   role: z.enum(["teacher", "student"], {
     error: "Role must be either teacher or student",

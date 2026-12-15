@@ -158,7 +158,7 @@ export const getClass = async(req: Request,res: Response) => {
    if(!isTeacher && !isEnrolledSudent) {
     return res.status(403).json({
         success: false,
-        error: "Forbidden, not class teacher or enrolled student"
+        error: "Forbidden, not class teacher"
     });
    }
 

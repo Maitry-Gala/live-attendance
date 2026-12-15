@@ -22,9 +22,9 @@ export const authenticate = (req: Request, res: Response, next: NextFunction) =>
         req.role = decoded.role;
         next();
     } catch (e) {
-        return res.status(500).json({
+        return res.status(401).json({
             "success": false,
-            "error": "Error occurred" + e
+            "error": "Unauthorized, token missing or invalid"
         })
     }
 }
